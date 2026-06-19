@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .from('internships')
     .select('title, description, category, difficulty, duration_weeks, thumbnail_url')
     .eq('slug', slug)
-    .single() as any;
+    .single();
 
   if (!data) return { title: 'Internship Not Found' };
 
@@ -39,7 +39,7 @@ export default async function InternshipDetailPage({ params }: Props) {
     .select('*')
     .eq('slug', slug)
     .eq('is_published', true)
-    .single() as any;
+    .single();
 
   if (!internship) notFound();
 
@@ -62,7 +62,7 @@ export default async function InternshipDetailPage({ params }: Props) {
       .eq('user_id', user.id)
       .eq('internship_id', internship.id)
       .eq('is_completed', false)
-      .maybeSingle() as any;
+      .maybeSingle();
 
     isEnrolled = !!enrollment;
 
@@ -71,7 +71,7 @@ export default async function InternshipDetailPage({ params }: Props) {
       .select('status')
       .eq('user_id', user.id)
       .eq('internship_id', internship.id)
-      .maybeSingle() as any;
+      .maybeSingle();
 
     hasApplied = !!application;
     applicationStatus = application?.status ?? null;

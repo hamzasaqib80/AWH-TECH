@@ -116,26 +116,26 @@ export default function ProjectsClient({ enrollment, submissions, totalProjects 
     const filteredUrls = fileUrls.filter(u => !u.includes('github.com'));
     filteredUrls.unshift(githubUrl);
 
-    const payload: any = {
+    const payload: Database['public']['Tables']['project_submissions']['Insert'] = {
       submission_text: data.submission_text,
       status: 'pending',
       submitted_at: new Date().toISOString(),
-      project_id: sub.project_id,
+      project_id: sub.project_id || '',
       enrollment_id: enrollment.id,
-      user_id: user.id,
+      user_id: user.id || '',
       attempt_number: sub.attempt_number || 1,
       file_urls: filteredUrls,
     };
 
-    if (!isNew) payload.id = sub.id;
+    if (!isNew) (payload as any).id = sub.id;
 
     let error;
     if (isNew) {
-      const result = await (supabase.from('project_submissions') as any).insert(payload as any);
+      const result = await supabase.from('project_submissions').insert(payload);
       error = result.error;
     } else {
-      const result = await (supabase.from('project_submissions') as any)
-        .update(payload as any)
+      const result = await supabase.from('project_submissions')
+        .update(payload)
         .eq('id', sub.id);
       error = result.error;
     }

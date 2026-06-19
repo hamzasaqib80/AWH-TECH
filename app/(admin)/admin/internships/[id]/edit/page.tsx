@@ -20,13 +20,13 @@ export default async function EditInternshipPage({ params }: Props) {
   if (!user) redirect('/login');
 
   const { data: adminProfile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if (!adminProfile || (adminProfile as any).role !== 'admin') redirect('/dashboard');
+  if (!adminProfile || (adminProfile as { role: string }).role !== 'admin') redirect('/dashboard');
 
   // Fetch internship and its projects
-  const [internshipRes, projectsRes] = (await Promise.all([
+  const [internshipRes, projectsRes] = await Promise.all([
     supabase.from('internships').select('*').eq('id', id).single(),
     supabase.from('internship_projects').select('*').eq('internship_id', id).order('order_index', { ascending: true }),
-  ])) as any[];
+  ]);
 
   if (!internshipRes?.data) notFound();
 

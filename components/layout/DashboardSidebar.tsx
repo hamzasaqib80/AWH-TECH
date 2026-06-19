@@ -21,78 +21,21 @@ const SIDEBAR_LINKS = [
   { href: '/certificates',    label: 'Certificates',  icon: Award },
 ];
 
-interface DashboardSidebarProps {
-  open?: boolean;
+interface SidebarContentProps {
+  pathname: string;
   onClose?: () => void;
+  unreadCount: number;
+  handleSignOut: () => void;
 }
 
-export default function DashboardSidebar({ open = true, onClose }: DashboardSidebarProps) {
-  const pathname = usePathname();
-  const supabase = createClient();
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useEffect(() => {
-    let channel: any;
-    let isMounted = true;
-
-    const loadCount = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !isMounted) return;
-
-      const { count } = await supabase
-        .from('notifications')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .eq('is_read', false);
-
-      if (isMounted) setUnreadCount(count || 0);
-
-      // Unique channel name to prevent collisions during fast re-renders
-      const channelId = `sb-notifs-${Math.random().toString(36).substring(2)}`;
-      
-      channel = supabase
-        .channel(channelId)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'notifications',
-            filter: `user_id=eq.${user.id}`,
-          },
-          async () => {
-            if (!isMounted) return;
-            const { count: newCount } = await supabase
-              .from('notifications')
-              .select('id', { count: 'exact', head: true })
-              .eq('user_id', user.id)
-              .eq('is_read', false);
-            if (isMounted) setUnreadCount(newCount || 0);
-          }
-        )
-        .subscribe();
-    };
-
-    loadCount();
-
-    return () => {
-      isMounted = false;
-      if (channel) supabase.removeChannel(channel);
-    };
-  }, []);
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    window.location.href = '/';
-  };
-
+const SidebarContent = ({ pathname, onClose, unreadCount, handleSignOut }: SidebarContentProps) => {
   const BOTTOM_LINKS = [
     { href: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
     { href: '/profile',       label: 'Profile',       icon: User },
     { href: '/settings',      label: 'Settings',      icon: Settings },
   ];
 
-  const SidebarContent = () => (
+  return (
     <div className="flex h-full flex-col bg-white overflow-hidden">
       {/* Header / Logo */}
       <div className="flex flex-col px-6 py-10">
@@ -209,17 +152,85 @@ export default function DashboardSidebar({ open = true, onClose }: DashboardSide
       </div>
     </div>
   );
+};
+
+interface DashboardSidebarProps {
+  open?: boolean;
+  onClose?: () => void;
+}
+
+export default function DashboardSidebar({ open = true, onClose }: DashboardSidebarProps) {
+  const pathname = usePathname();
+  const supabase = createClient();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let isMounted = true;
+
+    const loadCount = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !isMounted) return;
+
+      const { count } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false);
+
+      if (isMounted) setUnreadCount(count || 0);
+
+      const channelId = `sb-notifs-${Math.random().toString(36).substring(2)}`;
+      
+      channel = supabase
+        .channel(channelId)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'notifications',
+            filter: `user_id=eq.${user.id}`,
+          },
+          async () => {
+            if (!isMounted) return;
+            const { count: newCount } = await supabase
+              .from('notifications')
+              .select('id', { count: 'exact', head: true })
+              .eq('user_id', user.id)
+              .eq('is_read', false);
+            if (isMounted) setUnreadCount(newCount || 0);
+          }
+        )
+        .subscribe();
+    };
+
+    loadCount();
+
+    return () => {
+      isMounted = false;
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, [supabase]);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/';
+  };
 
   return (
     <>
       <aside className="hidden w-[280px] shrink-0 lg:block bg-white h-screen sticky top-0 border-r border-gray-100 z-30">
-        <SidebarContent />
+        <SidebarContent 
+          pathname={pathname}
+          unreadCount={unreadCount}
+          handleSignOut={handleSignOut}
+        />
       </aside>
 
       <AnimatePresence>
         {open && (
            <>
-             {/* Strict scroll lock backdrop */}
              <motion.div
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
@@ -235,7 +246,12 @@ export default function DashboardSidebar({ open = true, onClose }: DashboardSide
                transition={{ duration: 0.3, ease: "easeInOut" }}
                className="fixed left-0 top-0 z-50 h-[100dvh] w-[280px] lg:hidden bg-white shadow-2xl flex flex-col overscroll-contain"
              >
-               <SidebarContent />
+               <SidebarContent 
+                 pathname={pathname}
+                 unreadCount={unreadCount}
+                 handleSignOut={handleSignOut}
+                 onClose={onClose}
+               />
              </motion.aside>
            </>
         )}

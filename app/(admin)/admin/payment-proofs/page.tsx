@@ -8,22 +8,22 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 export default function AdminPaymentProofsPage() {
-  const [proofs, setProofs] = useState<any[]>([]);
+  const [proofs, setProofs] = useState<Database['public']['Tables']['payment_proofs']['Row'][]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [selected, setSelected] = useState<any | null>(null);
+  const [selected, setSelected] = useState<Database['public']['Tables']['payment_proofs']['Row'] | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const supabase = createClient();
 
   const fetchProofs = async () => {
-    const { data, error } = await (supabase.from('payment_proofs') as any)
+    const { data, error } = await supabase.from('payment_proofs')
       .select('*, profiles!payment_proofs_user_id_fkey(full_name, email, username)')
       .order('created_at', { ascending: false });
     
     if (error) {
        console.error('Payment Proof Error:', error);
        // Try without join if it fails
-       const { data: simpleData } = await (supabase.from('payment_proofs') as any).select('*');
+       const { data: simpleData } = await supabase.from('payment_proofs').select('*');
        if (simpleData) setProofs(simpleData);
     } else {
        setProofs(data || []);
@@ -51,8 +51,8 @@ export default function AdminPaymentProofsPage() {
       setSelected(null);
       setRejectReason('');
       fetchProofs();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'An unexpected error occurred');
     } finally {
       setActionLoading(null);
     }
@@ -111,8 +111,8 @@ export default function AdminPaymentProofsPage() {
             
             <div className="space-y-3 rounded-xl bg-gray-50 p-4 border border-gray-200 text-sm">
               <div className="grid grid-cols-2 gap-3">
-                <div><p className="text-[10px] font-bold text-gray-400 uppercase">Full Name</p><p className="font-semibold text-gray-900">{selected.full_name}</p></div>
-                <div><p className="text-[10px] font-bold text-gray-400 uppercase">Email</p><p className="font-semibold text-gray-900 truncate">{selected.email}</p></div>
+                <div><p className="text-[10px] font-bold text-gray-400 uppercase">Full Name</p><p className="font-semibold text-gray-900">{(selected as any).profiles?.full_name || (selected as any).full_name}</p></div>
+                <div><p className="text-[10px] font-bold text-gray-400 uppercase">Email</p><p className="font-semibold text-gray-900 truncate">{(selected as any).profiles?.email || (selected as any).email}</p></div>
                 <div><p className="text-[10px] font-bold text-gray-400 uppercase">Method</p><p className="font-semibold text-gray-900 capitalize">{selected.payment_method?.replace('_', ' ')}</p></div>
                 <div><p className="text-[10px] font-bold text-gray-400 uppercase">Amount</p><p className="font-semibold text-gray-900">PKR {selected.amount}</p></div>
                 <div className="col-span-2"><p className="text-[10px] font-bold text-gray-400 uppercase">Transaction ID</p><p className="font-mono font-semibold text-gray-900">{selected.transaction_id}</p></div>
@@ -194,8 +194,8 @@ export default function AdminPaymentProofsPage() {
                   className="hover:bg-primary-50/20 transition-colors"
                 >
                   <td className="px-6 py-4">
-                    <div className="font-bold text-gray-900">{p.full_name}</div>
-                    <div className="text-xs text-gray-400">{p.email}</div>
+                    <div className="font-bold text-gray-900">{(p as any).profiles?.full_name || (p as any).full_name}</div>
+                    <div className="text-xs text-gray-400">{(p as any).profiles?.email || (p as any).email}</div>
                   </td>
                   <td className="px-6 py-4 text-xs text-gray-600 max-w-[140px] truncate">{p.internship_applied || '—'}</td>
                   <td className="px-6 py-4 text-xs capitalize text-gray-600">{p.payment_method?.replace('_', ' ')}</td>

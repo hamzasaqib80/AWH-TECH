@@ -28,12 +28,111 @@ const DEFAULT_FILTERS: Filters = {
   sort: 'newest',
 };
 
+interface FilterContentProps {
+  filters: Filters;
+  updateFilter: <K extends keyof Filters>(key: K, value: Filters[K]) => void;
+  toggleCategory: (cat: string) => void;
+  clearFilters: () => void;
+  activeFilterCount: number;
+}
+
+const FilterContent = ({ filters, updateFilter, toggleCategory, clearFilters, activeFilterCount }: FilterContentProps) => (
+  <div className="space-y-10">
+    {/* Sort */}
+    <div>
+      <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Sort Results</h3>
+      <div className="space-y-3">
+        {[{ value: 'newest', label: 'Recently Added' }, { value: 'popular', label: 'Highest Demand' }].map((opt) => (
+          <label key={opt.value} className="flex items-center gap-3 cursor-pointer group">
+            <div className={cn(
+              "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all",
+              filters.sort === opt.value ? "border-primary-500 bg-primary-500" : "border-gray-200 group-hover:border-gray-300"
+            )}>
+              {filters.sort === opt.value && <div className="h-2 w-2 rounded-full bg-white shadow-sm" />}
+            </div>
+            <input
+              type="radio"
+              name="sort"
+              value={opt.value}
+              checked={filters.sort === opt.value}
+              onChange={() => updateFilter('sort', opt.value as Filters['sort'])}
+              className="sr-only"
+            />
+            <span className={cn("text-xs font-bold transition-colors", filters.sort === opt.value ? "text-primary-900" : "text-gray-500 group-hover:text-gray-900")}>
+              {opt.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    {/* Category */}
+    <div>
+      <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Categories</h3>
+      <div className="space-y-3">
+        {INTERNSHIP_CATEGORIES.map((cat) => (
+          <label key={cat.id} className="flex items-center gap-3 cursor-pointer group">
+            <div className={cn(
+              "flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all",
+              filters.categories.includes(cat.id) ? "border-primary-500 bg-primary-500" : "border-gray-200 group-hover:border-gray-300"
+            )}>
+              {filters.categories.includes(cat.id) && (
+                <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              )}
+            </div>
+            <input
+              type="checkbox"
+              checked={filters.categories.includes(cat.id)}
+              onChange={() => toggleCategory(cat.id)}
+              className="sr-only"
+            />
+            <span className={cn("text-xs font-bold transition-colors", filters.categories.includes(cat.id) ? "text-primary-900" : "text-gray-500 group-hover:text-gray-900")}>
+              {cat.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    {/* Difficulty */}
+    <div>
+      <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Experience Level</h3>
+      <div className="flex flex-wrap gap-2">
+        {DIFFICULTY_OPTIONS.map((d) => (
+          <button
+            key={d.value}
+            onClick={() => updateFilter('difficulty', filters.difficulty === d.value ? null : d.value)}
+            className={cn(
+              "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all",
+              filters.difficulty === d.value
+                ? "bg-primary-500 border-primary-500 text-white shadow-md shadow-primary-500/20"
+                : "bg-white border-gray-100 text-gray-500 hover:border-gray-200 hover:text-gray-900"
+            )}
+          >
+            {d.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {activeFilterCount > 0 && (
+      <button 
+        onClick={clearFilters} 
+        className="w-full mt-4 flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 rounded-xl transition-all active:scale-95"
+      >
+        <X className="h-3 w-3" /> Reset Preferences
+      </button>
+    )}
+  </div>
+);
+
 function useInternships(filters: Filters) {
   const supabase = createClient();
   return useQuery({
     queryKey: ['internships', filters],
     queryFn: async () => {
-      // DEBUG: We loosen the filter to see if ANYTHING comes back
       let query = supabase.from('internships').select('*');
 
       if (filters.search) {
@@ -80,6 +179,7 @@ export default function InternshipsPage() {
     }
     return () => { document.body.style.overflow = ''; };
   }, [mobileFiltersOpen]);
+
   const [searchInput, setSearchInput] = useState('');
   const { data: internships = [], isLoading, error } = useInternships(filters);
 
@@ -107,110 +207,17 @@ export default function InternshipsPage() {
     filters.difficulty !== null,
   ].filter(Boolean).length;
 
-  // Debounced search
   const handleSearchChange = (val: string) => {
     setSearchInput(val);
-    clearTimeout((window as unknown as { _searchTimer?: number })._searchTimer);
-    (window as unknown as { _searchTimer?: number })._searchTimer = window.setTimeout(() => {
+    const windowAny = window as any;
+    clearTimeout(windowAny._searchTimer);
+    windowAny._searchTimer = window.setTimeout(() => {
       updateFilter('search', val);
     }, 400);
   };
 
-  const FilterContent = () => (
-    <div className="space-y-10">
-      {/* Sort */}
-      <div>
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Sort Results</h3>
-        <div className="space-y-3">
-          {[{ value: 'newest', label: 'Recently Added' }, { value: 'popular', label: 'Highest Demand' }].map((opt) => (
-            <label key={opt.value} className="flex items-center gap-3 cursor-pointer group">
-              <div className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all",
-                filters.sort === opt.value ? "border-primary-500 bg-primary-500" : "border-gray-200 group-hover:border-gray-300"
-              )}>
-                {filters.sort === opt.value && <div className="h-2 w-2 rounded-full bg-white shadow-sm" />}
-              </div>
-              <input
-                type="radio"
-                name="sort"
-                value={opt.value}
-                checked={filters.sort === opt.value}
-                onChange={() => updateFilter('sort', opt.value as Filters['sort'])}
-                className="sr-only"
-              />
-              <span className={cn("text-xs font-bold transition-colors", filters.sort === opt.value ? "text-primary-900" : "text-gray-500 group-hover:text-gray-900")}>
-                {opt.label}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Category */}
-      <div>
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Categories</h3>
-        <div className="space-y-3">
-          {INTERNSHIP_CATEGORIES.map((cat) => (
-            <label key={cat.id} className="flex items-center gap-3 cursor-pointer group">
-              <div className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all",
-                filters.categories.includes(cat.id) ? "border-primary-500 bg-primary-500" : "border-gray-200 group-hover:border-gray-300"
-              )}>
-                {filters.categories.includes(cat.id) && (
-                  <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                )}
-              </div>
-              <input
-                type="checkbox"
-                checked={filters.categories.includes(cat.id)}
-                onChange={() => toggleCategory(cat.id)}
-                className="sr-only"
-              />
-              <span className={cn("text-xs font-bold transition-colors", filters.categories.includes(cat.id) ? "text-primary-900" : "text-gray-500 group-hover:text-gray-900")}>
-                {cat.label}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Difficulty */}
-      <div>
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-5">Experience Level</h3>
-        <div className="flex flex-wrap gap-2">
-          {DIFFICULTY_OPTIONS.map((d) => (
-            <button
-              key={d.value}
-              onClick={() => updateFilter('difficulty', filters.difficulty === d.value ? null : d.value)}
-              className={cn(
-                "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all",
-                filters.difficulty === d.value
-                  ? "bg-primary-500 border-primary-500 text-white shadow-md shadow-primary-500/20"
-                  : "bg-white border-gray-100 text-gray-500 hover:border-gray-200 hover:text-gray-900"
-              )}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {activeFilterCount > 0 && (
-        <button 
-          onClick={clearFilters} 
-          className="w-full mt-4 flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 rounded-xl transition-all active:scale-95"
-        >
-          <X className="h-3 w-3" /> Reset Preferences
-        </button>
-      )}
-    </div>
-  );
-
   return (
     <div className="pt-16 min-h-screen bg-gray-50">
-      {/* Header */}
       <div className="gradient-hero py-20 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
         
@@ -236,10 +243,9 @@ export default function InternshipsPage() {
             transition={{ delay: 0.2 }}
             className="text-blue-200/80 text-lg mb-10 font-medium max-w-2xl mx-auto"
           >
-            Find the perfect remote track, master industry tools, and earn a verified certificate from Pakistan's leading career hub.
+            Find the perfect remote track, master industry tools, and earn a verified certificate from Pakistan&apos;s leading career hub.
           </motion.p>
           
-          {/* Search */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -265,7 +271,6 @@ export default function InternshipsPage() {
 
       <div className="container py-8">
         <div className="flex gap-8">
-          {/* Desktop Sidebar Filters */}
           <aside className="hidden w-60 shrink-0 lg:block">
             <div className="card p-5 sticky top-24">
               <div className="flex items-center justify-between mb-5">
@@ -276,13 +281,17 @@ export default function InternshipsPage() {
                   )}
                 </h2>
               </div>
-              <FilterContent />
+              <FilterContent 
+                filters={filters}
+                updateFilter={updateFilter}
+                toggleCategory={toggleCategory}
+                clearFilters={clearFilters}
+                activeFilterCount={activeFilterCount}
+              />
             </div>
           </aside>
 
-          {/* Main Content */}
           <div className="flex-1">
-            {/* Mobile filter bar */}
             <div className="flex items-center justify-between mb-6 lg:hidden">
               <p className="text-sm text-gray-600">{internships.length} internships found</p>
               <button
@@ -295,17 +304,15 @@ export default function InternshipsPage() {
               </button>
             </div>
 
-            {/* Results count */}
             <p className="hidden lg:block text-sm text-gray-500 mb-6">
               Showing <span className="font-semibold text-gray-900">{internships.length}</span> internships
-              {filters.search && <> matching "<em>{filters.search}</em>"</>}
+              {filters.search && <> matching &quot;<em>{filters.search}</em>&quot;</>}
             </p>
 
-            {/* Grid */}
             {error ? (
               <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-sm">
                  <p className="font-bold mb-1">Database Error:</p>
-                 <p>{(error as any).message || 'Failed to fetch internships. Please check your Supabase connection and RLS policies.'}</p>
+                 <p>{(error as Error).message || 'Failed to fetch internships. Please check your Supabase connection and RLS policies.'}</p>
               </div>
             ) : isLoading ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -352,7 +359,6 @@ export default function InternshipsPage() {
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {mobileFiltersOpen && (
           <>
@@ -372,7 +378,13 @@ export default function InternshipsPage() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <FilterContent />
+              <FilterContent 
+                filters={filters}
+                updateFilter={updateFilter}
+                toggleCategory={toggleCategory}
+                clearFilters={clearFilters}
+                activeFilterCount={activeFilterCount}
+              />
               <button onClick={() => setMobileFiltersOpen(false)} className="mt-6 w-full btn-primary">
                 Apply Filters
               </button>

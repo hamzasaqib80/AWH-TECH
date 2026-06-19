@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     }
     rateLimitMap.set(ip, now);
 
-    let body: any;
+    let body: unknown;
     try {
       body = await request.json();
     } catch {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     // Use admin client securely to insert into the database (we are strictly validating input first)
     const adminClient = await createAdminClient();
     
-    const { error: insertError } = await (adminClient.from('contact_messages') as any)
+    const { error: insertError } = await adminClient.from('contact_messages')
       .insert({
         full_name: parsed.data.full_name,
         email: parsed.data.email,
@@ -48,7 +48,8 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true, message: 'Message sent successfully.' });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('[Contact Unexpected Error]:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

@@ -21,7 +21,6 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
     register,
     control,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useForm<InternshipInput>({
     resolver: zodResolver(internshipSchema),
@@ -50,7 +49,7 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
     try {
       if (initialData?.id) {
         // 1. Update Internship
-        const { error: intError } = await (supabase.from('internships') as any)
+        const { error: intError } = await supabase.from('internships')
           .update({
             title: data.title,
             slug,
@@ -69,7 +68,7 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
 
         // 2. Reconcile Projects (Delete old, Insert new for simplicity in this MVP)
         // In a production app, we'd do a more complex diffing/upserting
-        const { error: delError } = await (supabase.from('internship_projects') as any)
+        const { error: delError } = await supabase.from('internship_projects')
           .delete()
           .eq('internship_id', initialData.id);
 
@@ -84,7 +83,7 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
           order_index: i,
         }));
 
-        const { error: projError } = await (supabase.from('internship_projects') as any)
+        const { error: projError } = await supabase.from('internship_projects')
           .insert(projectsToInsert);
 
         if (projError) throw projError;
@@ -92,7 +91,7 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
         toast.success('Internship program updated successfully!');
       } else {
         // 1. Insert Internship
-        const { data: internship, error: intError } = await (supabase.from('internships') as any)
+        const { data: internship, error: intError } = await supabase.from('internships')
           .insert({
             title: data.title,
             slug,
@@ -112,15 +111,15 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
 
         // 2. Insert Projects
         const projectsToInsert = data.projects.map((p, i) => ({
-          internship_id: (internship as any).id,
+          internship_id: internship?.id || '',
           title: p.title,
           description: p.description,
           week_number: p.week_number,
           resources_url: p.resources_url || null,
           order_index: i,
         }));
-
-        const { error: projError } = await (supabase.from('internship_projects') as any)
+        
+        const { error: projError } = await supabase.from('internship_projects')
           .insert(projectsToInsert);
 
         if (projError) throw projError;
@@ -129,15 +128,15 @@ export default function InternshipForm({ initialData }: { initialData?: any }) {
       }
       router.push('/admin/internships');
       router.refresh();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Submission Error:', err);
-      toast.error(err.message || 'An error occurred while saving.');
+      toast.error(err instanceof Error ? err.message : 'An error occurred while saving.');
     } finally {
       setLoading(false);
     }
   };
 
-  const onFormError = (err: any) => {
+  const onFormError = (err: unknown) => {
     console.warn('Form Validation Errors:', err);
     toast.error('Please fix the errors in the form before saving.');
   };

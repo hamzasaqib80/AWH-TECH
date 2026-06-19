@@ -1,11 +1,14 @@
 import { createClient } from '@/lib/supabase/server';
-import { Sparkles, Globe, Cpu, PenTool, Server, Shield, Smartphone } from 'lucide-react';
+import { Sparkles, Globe, Cpu, PenTool, Server, Shield, Smartphone, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import type { Database } from '@/types/database.types';
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   Sparkles, Globe, Cpu, PenTool, Server, Shield, Smartphone
 };
+
+type Service = Database['public']['Tables']['services']['Row'];
 
 async function ServicesGrid() {
   const supabase = await createClient();
@@ -25,7 +28,7 @@ async function ServicesGrid() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-32">
-      {services.map((svc: any) => {
+      {services.map((svc: Service) => {
         const IconComponent = iconMap[svc.icon || 'Sparkles'] || Sparkles;
         return (
           <div key={svc.id} className="card p-8 border-none shadow-premium hover:-translate-y-2 transition-all duration-300">

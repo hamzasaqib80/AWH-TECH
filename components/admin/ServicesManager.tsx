@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, CheckCircle2, XCircle, Sparkles, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Plus, Trash2, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import type { Database } from '@/types/database.types';
+
+type Service = Database['public']['Tables']['services']['Row'];
 
 export default function ServicesManager() {
-  const [services, setServices] = useState<any[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -18,7 +20,7 @@ export default function ServicesManager() {
         const data = await res.json();
         setServices(data);
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to load services');
     } finally {
       setLoading(false);
@@ -40,12 +42,12 @@ export default function ServicesManager() {
       } else {
         toast.error('Failed to delete service');
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unexpected error occurred');
     }
   };
 
-  const handleToggleActive = async (service: any) => {
+  const handleToggleActive = async (service: Service) => {
     try {
       const res = await fetch(`/api/admin/services/${service.id}`, {
         method: 'PATCH',
@@ -58,7 +60,7 @@ export default function ServicesManager() {
       } else {
         toast.error('Failed to update service');
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('Unexpected error occurred');
     }
   };
@@ -88,7 +90,7 @@ export default function ServicesManager() {
         const result = await res.json();
         toast.error(result.error || 'Failed to add service');
       }
-    } catch (err) {
+    } catch (_err) {
       toast.error('An unexpected error occurred');
     } finally {
       setSubmitting(false);
@@ -182,7 +184,7 @@ export default function ServicesManager() {
             {services.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-6 py-12 text-center text-gray-500 italic">
-                  No services found. Click "Add Service" to create one.
+                  No services found. Click &quot;Add Service&quot; to create one.
                 </td>
               </tr>
             )}

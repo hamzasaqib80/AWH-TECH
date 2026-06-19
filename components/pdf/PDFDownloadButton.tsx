@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { Download, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  document: any;
+  document: React.ReactElement;
   fileName: string;
   label: string;
   className?: string;
@@ -14,11 +14,11 @@ interface Props {
 }
 
 export default function PDFDownloadButton({ document, fileName, label, className, icon }: Props) {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const isClient = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   if (!isClient) return null;
 

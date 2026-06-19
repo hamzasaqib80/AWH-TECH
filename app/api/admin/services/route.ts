@@ -14,14 +14,15 @@ export async function GET() {
     if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const adminClient = await createAdminClient();
-    const { data: services, error } = await (adminClient.from('services') as any)
+    const { data: services, error } = await adminClient.from('services')
       .select('*')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
     return NextResponse.json(services || []);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -35,14 +36,14 @@ export async function POST(req: Request) {
     const profile = profileRaw as { role: string } | null;
     if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
-    let body: any;
+    let body: unknown;
     try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid json' }, { status: 400 }); }
 
     const parsed = serviceSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
     const adminClient = await createAdminClient();
-    const { data: newService, error: insertError } = await (adminClient.from('services') as any)
+    const { data: newService, error: insertError } = await adminClient.from('services')
       .insert({
         title: parsed.data.title,
         description: parsed.data.description,
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
 
     if (insertError) throw insertError;
     return NextResponse.json({ success: true, data: newService }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -13,8 +13,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Verify user has an accepted application
-    const { data: acceptedApp } = await (supabase
-      .from('applications') as any)
+    const { data: acceptedApp } = await supabase
+      .from('applications')
       .select('id, internships(title)')
       .eq('user_id', user.id)
       .eq('status', 'accepted')
@@ -26,8 +26,8 @@ export async function POST(req: NextRequest) {
     }
 
     // Check for duplicate submission
-    const { data: existingProof } = await (supabase
-      .from('payment_proofs') as any)
+    const { data: existingProof } = await supabase
+      .from('payment_proofs')
       .select('id')
       .eq('user_id', user.id)
       .maybeSingle();
@@ -51,8 +51,8 @@ export async function POST(req: NextRequest) {
       .single();
 
     // Insert payment proof
-    const { error: insertError } = await (adminClient
-      .from('payment_proofs') as any)
+    const { error: insertError } = await adminClient
+      .from('payment_proofs')
       .insert({
         user_id: user.id,
         payment_method,
@@ -61,8 +61,8 @@ export async function POST(req: NextRequest) {
         amount: amount || 300,
         internship_applied: internship_applied || (acceptedApp.internships as any)?.title || 'Unknown',
         status: 'pending',
-        full_name: (profile as any)?.full_name || '',
-        email: (profile as any)?.email || user.email || '',
+        full_name: profile?.full_name || '',
+        email: profile?.email || user.email || '',
       });
 
     if (insertError) {
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Send notification to confirm receipt
-    await (adminClient.from('notifications') as any).insert({
+    await adminClient.from('notifications').insert({
       user_id: user.id,
       type: 'payment',
       title: '💳 Payment Proof Received',
@@ -81,8 +81,9 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, message: 'Payment proof submitted successfully.' });
-  } catch (error: any) {
-    console.error('[Payment Submit Error]:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[Payment Submit Error]:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

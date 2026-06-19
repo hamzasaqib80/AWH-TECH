@@ -5,10 +5,13 @@ import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Megaphone, Send, Loader2, Bell, BellOff,
-  Clock, Users, CheckCircle2, AlertCircle, RefreshCw, Trash2
+  Clock, Users, CheckCircle2, RefreshCw
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDate } from '@/lib/utils';
+import type { Database } from '@/types/database.types';
+
+type Notification = Database['public']['Tables']['notifications']['Row'];
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'announcement', label: '📢 General Announcement', color: 'bg-blue-50 text-blue-600 border-blue-100' },
@@ -19,7 +22,7 @@ const ANNOUNCEMENT_TYPES = [
 ];
 
 export default function AdminAnnouncementsPage() {
-  const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [announcements, setAnnouncements] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -45,7 +48,7 @@ export default function AdminAnnouncementsPage() {
     const { count } = await supabase
       .from('profiles')
       .select('id', { count: 'exact', head: true })
-      .neq('id', user?.id); // Exclude the current admin
+      .neq('id', user?.id || ''); // Exclude the current admin
     setTotalUsers(count || 0);
   }, [supabase]);
 
@@ -60,14 +63,15 @@ export default function AdminAnnouncementsPage() {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },
         (payload) => {
-          if (payload.new?.type === 'announcement') {
-            setAnnouncements((prev) => [payload.new, ...prev]);
+          const newNotif = payload.new as Notification;
+          if (newNotif?.type === 'announcement') {
+            setAnnouncements((prev) => [newNotif, ...prev]);
           }
         }
       )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => { supabase.removeChannel(channel).catch(console.error); };
   }, [fetchAnnouncements, fetchUserCount, supabase]);
 
   const handleSend = async (e: React.FormEvent) => {
@@ -88,14 +92,12 @@ export default function AdminAnnouncementsPage() {
       toast.success(`✅ Announcement sent to ${json.sent} user${json.sent !== 1 ? 's' : ''}!`);
       setForm({ title: '', body: '', link: '', type: 'announcement' });
       fetchAnnouncements();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'An unknown error occurred');
     } finally {
       setSending(false);
     }
   };
-
-  const typeInfo = ANNOUNCEMENT_TYPES.find(t => t.value === form.type);
 
   return (
     <div className="space-y-8 animate-in">

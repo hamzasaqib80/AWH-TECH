@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
   const parsed = applicationSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ success: false, error: { code: 'VALIDATION_ERROR', message: (parsed.error as any).errors[0].message } }, { status: 400 });
+    return NextResponse.json({ success: false, error: { code: 'VALIDATION_ERROR', message: parsed.error.errors[0].message } }, { status: 400 });
   }
 
 
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (!profileRaw) return NextResponse.json({ success: false, error: { code: 'NOT_FOUND', message: 'Profile not found.' } }, { status: 404 });
-  const profile = profileRaw as any;
+  const profile = profileRaw;
 
   if (profile.is_suspended) return NextResponse.json({ success: false, error: { code: 'FORBIDDEN', message: 'Your account is suspended.' } }, { status: 403 });
   if (profile.profile_completeness < 70) {
@@ -71,14 +71,12 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. Check for duplicate application
-  const { data: existingRaw } = await supabase
+  const { data: existing } = await supabase
     .from('applications')
     .select('id, status, reviewed_at')
     .eq('user_id', user.id)
     .eq('internship_id', internship_id)
     .maybeSingle();
-
-  const existing = existingRaw as any;
 
 
   if (existing) {
@@ -95,13 +93,11 @@ export async function POST(req: NextRequest) {
   }
 
   // 5. Verify internship exists and is published
-  const { data: internshipRaw } = await supabase
+  const { data: internship } = await supabase
     .from('internships')
     .select('id, spots_total, spots_filled, is_published')
     .eq('id', internship_id)
     .single();
-
-  const internship = internshipRaw as any;
 
 
   if (!internship || !internship.is_published) {
@@ -113,7 +109,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 6. Insert application
-  const { data: application, error: insertError } = await (supabase.from('applications') as any)
+  const { data: application, error: insertError } = await supabase.from('applications')
     .insert({
       user_id: user.id,
       internship_id,
@@ -131,11 +127,11 @@ export async function POST(req: NextRequest) {
   }
 
   // 7. Create notification
-  await (supabase.from('notifications') as any).insert({
+  await supabase.from('notifications').insert({
     user_id: user.id,
     type: 'application_update',
     title: 'Application Submitted',
-    body: 'Your internship application has been submitted. We\'ll review it within 2–5 business days.',
+    body: 'Your internship application has been submitted. We&apos;ll review it within 2&ndash;5 business days.',
     link: '/applications',
     is_read: false,
   });

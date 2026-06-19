@@ -7,6 +7,12 @@ import Link from 'next/link';
 export const metadata = { title: 'My Internship' };
 export const dynamic = 'force-dynamic';
 
+type DatabaseInternship = Database['public']['Tables']['internships']['Row'];
+type DatabaseEnrollment = Database['public']['Tables']['enrollments']['Row'] & {
+  internships: DatabaseInternship;
+  project_submissions: { status: string }[];
+};
+
 export default async function MyInternshipPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -39,7 +45,7 @@ export default async function MyInternshipPage() {
     .order('applied_at', { ascending: false })
     .limit(1)
     .maybeSingle() : { data: null };
-  const acceptedApplication = acceptedAppRes.data as any;
+  const acceptedApplication = acceptedAppRes.data as (Database['public']['Tables']['applications']['Row'] & { internships: DatabaseInternship }) | null;
 
   // 3. If no accepted app, check for any pending app
   const pendingAppRes = (!enrollment && !acceptedApplication) ? await supabase
@@ -50,24 +56,25 @@ export default async function MyInternshipPage() {
     .order('applied_at', { ascending: false })
     .limit(1)
     .maybeSingle() : { data: null };
-  const pendingApplication = pendingAppRes.data as any;
+  const pendingApplication = pendingAppRes.data as (Database['public']['Tables']['applications']['Row'] & { internships: DatabaseInternship }) | null;
 
   // --- RENDERING LOGIC ---
 
   // CASE 1: Active Enrollment
   if (enrollment) {
-    const internship = (enrollment as any).internships;
+    const activeEnrollment = enrollment as unknown as DatabaseEnrollment;
+    const internship = activeEnrollment.internships;
     const totalProjectCount = (await supabase
         .from('internship_projects')
         .select('id', { count: 'exact', head: true })
         .eq('internship_id', (enrollment as any).internship_id)
       ).count || 0;
 
-    const submissions = (enrollment as any).project_submissions as { status: string }[];
-    const passed = submissions.filter(s => s.status === 'passed').length;
-    const total = totalProjectCount > 0 ? totalProjectCount : submissions.length;
+    const submissions = activeEnrollment.project_submissions;
+    const passed = (submissions || []).filter(s => s.status === 'passed').length;
+    const total = totalProjectCount > 0 ? totalProjectCount : (submissions?.length || 0);
     const progress = total > 0 ? Math.round((passed / total) * 100) : 0;
-    const daysLeft = calculateDaysLeft((enrollment as any).end_date);
+    const daysLeft = calculateDaysLeft(activeEnrollment.end_date || '');
 
     return (
       <div className="max-w-3xl mx-auto space-y-6">
@@ -90,8 +97,8 @@ export default async function MyInternshipPage() {
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
             {[
-              { icon: Calendar, label: 'Start Date',  value: formatDate((enrollment as any).start_date) },
-              { icon: Calendar, label: 'End Date',    value: formatDate((enrollment as any).end_date) },
+              { icon: Calendar, label: 'Start Date',  value: formatDate(activeEnrollment.start_date || '') },
+              { icon: Calendar, label: 'End Date',    value: formatDate(activeEnrollment.end_date || '') },
               { icon: Clock,    label: 'Days Left',   value: `${daysLeft} days` },
               { icon: BookOpen, label: 'Duration',    value: `${internship.duration_weeks} Weeks` },
             ].map(({ icon: Icon, label, value }) => (
@@ -120,11 +127,11 @@ export default async function MyInternshipPage() {
           </Link>
         </div>
 
-        {/* What You'll Learn */}
+        {/* What You&apos;ll Learn */}
         <div className="card p-6">
-          <h3 className="font-bold text-gray-900 mb-4">What You'll Learn</h3>
+          <h3 className="font-bold text-gray-900 mb-4">What You&apos;ll Learn</h3>
           <ul className="space-y-3">
-            {(internship.what_you_learn as string).split('\n').filter(Boolean).map((item, i) => (
+            {(internship.what_you_learn as string || '').split('\n').filter(Boolean).map((item, i) => (
               <li key={i} className="flex items-start gap-2.5 text-sm text-gray-700">
                 <span className="text-green-500 mt-0.5 font-bold">✓</span>
                 {item.replace(/^[-•*]\s*/, '')}
@@ -153,7 +160,7 @@ export default async function MyInternshipPage() {
           <ul className="space-y-2 text-sm text-amber-900/70 font-medium">
             <li className="flex items-center gap-2">● Admin checks your reference number</li>
             <li className="flex items-center gap-2">● Dashboard & projects unlock automatically</li>
-            <li className="flex items-center gap-2">● You'll receive an in-app notification</li>
+            <li className="flex items-center gap-2">● You&apos;ll receive an in-app notification</li>
           </ul>
         </div>
         <div className="mt-8">
@@ -175,7 +182,7 @@ export default async function MyInternshipPage() {
           <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-green-100 text-green-600 mb-2">
             <PartyPopper className="h-10 w-10" />
           </div>
-          <h1 className="text-3xl font-black text-gray-900">Congratulations, You're Selected!</h1>
+          <h1 className="text-3xl font-black text-gray-900">Congratulations, You&apos;re Selected!</h1>
           <p className="text-gray-500 mx-auto max-w-lg">
             We are pleased to inform you that you have been accepted for the <strong>{internship.title}</strong> program. 
             Follow the steps below to unlock your dashboard and projects.
@@ -231,7 +238,7 @@ export default async function MyInternshipPage() {
             <div className="text-sm">
                 <p className="font-bold text-primary-900">Why the community fee?</p>
                 <p className="text-primary-700/80 leading-relaxed mt-1">
-                    The PKR 300 helps us maintain the platform, verify submissions, and generate your industrial certificate upon completion. It's a standard one-time fee per internship track.
+                    The PKR 300 helps us maintain the platform, verify submissions, and generate your industrial certificate upon completion. It&apos;s a standard one-time fee per internship track.
                 </p>
             </div>
         </div>
@@ -248,8 +255,8 @@ export default async function MyInternshipPage() {
         </div>
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Application Under Review</h1>
         <p className="text-gray-500 mb-8 max-w-sm mx-auto">
-          We've received your application for <strong>{pendingApplication.internships.title}</strong>. 
-          Our selection team is reviewing your profile. You'll be notified once you're selected!
+          We&apos;ve received your application for <strong>{pendingApplication.internships.title}</strong>. 
+          Our selection team is reviewing your profile. You&apos;ll be notified once you&apos;re selected!
         </p>
         <Link href="/internships" className="btn-secondary">Check Other Opportunities</Link>
       </div>
@@ -262,7 +269,7 @@ export default async function MyInternshipPage() {
       <Briefcase className="h-16 w-16 text-gray-200 mx-auto mb-6" />
       <h1 className="text-2xl font-bold text-gray-900 mb-2">Kickstart Your Career</h1>
       <p className="text-gray-500 mb-10 max-w-sm mx-auto">
-        You haven't applied for any internship yet. Choose a track that fits your skills and start learning today.
+        You haven&apos;t applied for any internship yet. Choose a track that fits your skills and start learning today.
       </p>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
         <Link href="/internships" className="btn-primary px-8">Find Internships</Link>

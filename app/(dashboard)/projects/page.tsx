@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
     .eq('status', 'active')
     .maybeSingle();
 
-  const enrollment = enrollmentRaw as any;
+  const enrollment = enrollmentRaw as (Database['public']['Tables']['enrollments']['Row'] & { internships: { title: string } }) | null;
 
   if (!enrollment) {
     return (
@@ -39,7 +39,7 @@ export default async function ProjectsPage() {
     .eq('internship_id', enrollment.internship_id)
     .order('order_index');
 
-  const allProjects = allProjectsRaw as any[];
+  const allProjects = (allProjectsRaw || []) as Database['public']['Tables']['internship_projects']['Row'][];
 
   // Fetch submissions for this enrollment
   const { data: submissionsRaw } = await supabase
@@ -47,29 +47,27 @@ export default async function ProjectsPage() {
     .select('*')
     .eq('enrollment_id', enrollment.id);
     
-  const submissions = submissionsRaw as any[];
+  const submissions = (submissionsRaw || []) as Database['public']['Tables']['project_submissions']['Row'][];
 
   // Map projects to their submissions
   const mappedSubmissions = (allProjects || []).map(project => {
     const submission = (submissions || []).find(s => s.project_id === project.id);
     return {
-      ...(submission || {
-        id: project.id, // Fallback ID for UI state
-        status: 'in_progress',
-        submission_text: null,
-        file_urls: [],
-        submitted_at: null,
-        feedback: null,
-        attempt_number: 1,
-      }),
-      internship_projects: project,
+      id: submission?.id || project.id,
       project_id: project.id,
+      status: submission?.status || 'in_progress',
+      submission_text: submission?.submission_text || null,
+      file_urls: (submission?.file_urls as string[]) || [],
+      submitted_at: submission?.submitted_at || null,
+      feedback: submission?.feedback || null,
+      attempt_number: submission?.attempt_number || 1,
+      internship_projects: project,
     };
   });
 
   return (
     <ProjectsClient
-      enrollment={enrollment as unknown as { id: string; internship_id: string; start_date: string; end_date: string; internships: { title: string } }}
+      enrollment={enrollment as any}
       submissions={mappedSubmissions as unknown as ProjectSubmission[]}
       totalProjects={allProjects?.length || 0}
     />

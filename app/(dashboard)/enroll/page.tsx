@@ -30,8 +30,8 @@ export default function EnrollPage() {
       if (!user) { router.push('/login'); return; }
 
       // Get accepted application to prefill internship title
-      const { data: app } = await (supabase
-        .from('applications') as any)
+      const { data: app } = await supabase
+        .from('applications')
         .select('*, internships(title)')
         .eq('user_id', user.id)
         .eq('status', 'accepted')
@@ -46,8 +46,8 @@ export default function EnrollPage() {
       }
 
       // Check if already submitted proof
-      const { data: existingProof } = await (supabase
-        .from('payment_proofs') as any)
+      const { data: existingProof } = await supabase
+        .from('payment_proofs')
         .select('id, status')
         .eq('user_id', user.id)
         .maybeSingle();
@@ -57,7 +57,7 @@ export default function EnrollPage() {
         return;
       }
 
-      setInternshipTitle(app?.internships?.title || 'Selected Internship');
+      setInternshipTitle((app as any)?.internships?.title || 'Selected Internship');
       setLoading(false);
     };
     fetchAcceptedApp();
@@ -84,8 +84,8 @@ export default function EnrollPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submission failed');
       setStep('done');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Submission failed');
     } finally {
       setSubmitting(false);
     }
@@ -111,7 +111,7 @@ export default function EnrollPage() {
         <div className="space-y-1.5 text-sm text-amber-900/70 font-medium">
           <p>● Admin verifies your transaction ID</p>
           <p>● Projects &amp; community access unlocks automatically</p>
-          <p>● You'll receive an in-app notification</p>
+          <p>● You&apos;ll receive an in-app notification</p>
         </div>
       </div>
       <Link href="/my-internship" className="btn-primary inline-flex w-full justify-center">

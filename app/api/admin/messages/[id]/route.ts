@@ -12,11 +12,11 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     const profile = profileRaw as { role: string } | null;
     if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
-    let body: any;
+    let body: any; // Keep as any for simplicity in this specific small case or use typed status
     try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid json' }, { status: 400 }); }
 
     const adminClient = await createAdminClient();
-    const { error: updateError } = await (adminClient.from('contact_messages') as any)
+    const { error: updateError } = await adminClient.from('contact_messages')
       .update({
         status: body.status,
         updated_at: new Date().toISOString()
@@ -25,8 +25,9 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     if (updateError) throw updateError;
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -42,11 +43,12 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
     if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const adminClient = await createAdminClient();
-    const { error } = await (adminClient.from('contact_messages') as any).delete().eq('id', id);
+    const { error } = await adminClient.from('contact_messages').delete().eq('id', id);
 
     if (error) throw error;
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

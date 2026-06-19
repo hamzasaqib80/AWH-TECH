@@ -15,18 +15,18 @@ export default async function DashboardPage() {
   const isProfileComplete = await checkProfileCompletion(supabase, user.id);
   if (!isProfileComplete) redirect('/profile?onboard=true');
 
-  const [profileRes, applicationsRes, enrollmentRes, notificationsRes, certificatesRes] = (await Promise.all([
+  const [profileRes, applicationsRes, enrollmentRes, notificationsRes, certificatesRes] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('applications').select('id, status, applied_at, internships(title)').eq('user_id', user.id).order('applied_at', { ascending: false }).limit(5),
     supabase.from('enrollments').select('*, internships(title, duration_weeks, category), project_submissions(status)').eq('user_id', user.id).eq('status', 'active').maybeSingle(),
     supabase.from('notifications').select('id, title, body, type, is_read, created_at, link').eq('user_id', user.id).order('created_at', { ascending: false }).limit(5),
     supabase.from('enrollments').select('certificate_id').eq('user_id', user.id).eq('status', 'completed').not('certificate_id', 'is', null),
-  ])) as any[];
+  ]);
 
   const profile = profileRes.data;
-  const applications = applicationsRes.data || [];
+  const applications = (applicationsRes.data as any[]) || [];
   const enrollment = enrollmentRes.data;
-  const notifications = notificationsRes.data || [];
+  const notifications = (notificationsRes.data as any[]) || [];
   const certificates = certificatesRes.data || [];
 
   const firstName = profile?.full_name?.split(' ')[0] || 'there';
@@ -147,7 +147,7 @@ export default async function DashboardPage() {
                   <div className="h-20 w-20 flex items-center justify-center rounded-3xl bg-green-50 text-green-600 mb-6 text-3xl">
                     <PartyPopper className="h-10 w-10" />
                   </div>
-                  <h3 className="text-2xl font-black text-gray-900 mb-2">You've Been Selected! 🎊</h3>
+                  <h3 className="text-2xl font-black text-gray-900 mb-2">You&apos;ve Been Selected! 🎊</h3>
                   <p className="text-sm text-gray-500 max-w-sm mx-auto mb-8 leading-relaxed">
                     Great news! You were accepted for the <strong>{acceptedApplication.internships.title}</strong> internship. Complete your enrollment to start.
                   </p>
@@ -163,7 +163,7 @@ export default async function DashboardPage() {
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">Start Your Career Journey</h3>
                   <p className="text-sm text-gray-500 max-w-xs mx-auto mb-8 leading-relaxed">
-                    You don't have an active internship enrollment. Browse our professional tracks to apply today.
+                    You don&apos;t have an active internship enrollment. Browse our professional tracks to apply today.
                   </p>
                   <Link href="/internships" className="btn-primary px-8 py-3.5 shadow-lg shadow-primary-500/20">
                     Find Opportunities

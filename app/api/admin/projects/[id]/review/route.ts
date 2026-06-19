@@ -22,25 +22,23 @@ export async function PATCH(
   }
 
   // 2. Parse Body
-  let body: any;
+  let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid body' }, { status: 400 }); }
 
   const parsed = reviewProjectSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: (parsed.error as any).errors[0].message }, { status: 400 });
+    return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
   }
 
 
   const { action, feedback } = parsed.data;
 
   // 3. Get Submission Details
-  const { data: submissionRaw } = await adminClient
+  const { data: submission } = await adminClient
     .from('project_submissions')
     .select('user_id, status, attempt_number, enrollment_id, project_id, internship_projects(title)')
     .eq('id', id)
     .single();
-
-  const submission = submissionRaw as any;
 
 
   if (!submission) return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
@@ -49,7 +47,7 @@ export async function PATCH(
   const projectTitle = (submission.internship_projects as any)?.title || 'Project';
 
   // 4. Update Submission
-  const { error: updateError } = await (adminClient.from('project_submissions') as any)
+  const { error: updateError } = await adminClient.from('project_submissions')
     .update({
       status: newStatus,
       feedback,
@@ -63,7 +61,7 @@ export async function PATCH(
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
 
   // 5. Notify Intern
-  await (adminClient.from('notifications') as any).insert({
+  await adminClient.from('notifications').insert({
     user_id: submission.user_id,
     type: 'project_update',
     title: action === 'pass' ? 'Project Passed! 🎉' : 'Project Needs Work ✍️',
@@ -89,7 +87,7 @@ export async function PATCH(
 
     if (totalProjects?.length === passedProjects?.length) {
       // Potentially notify user that they are eligible for certificate
-      await (adminClient.from('notifications') as any).insert({
+      await adminClient.from('notifications').insert({
         user_id: submission.user_id,
         type: 'certificate',
         title: 'All Projects Completed! 🏆',

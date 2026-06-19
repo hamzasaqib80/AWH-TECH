@@ -46,7 +46,7 @@ export default function AboutPage() {
                 <Sparkles className="h-3 w-3" /> Empowering Pakistan
               </div>
               <h2 className="section-title mb-6 text-3xl md:text-4xl">
-                Breaking the "Experience" Paradox for <span className="text-secondary-500">Pakistani Students</span>
+                Breaking the &quot;Experience&quot; Paradox for <span className="text-secondary-500">Pakistani Students</span>
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6 font-medium">
                 Employers want experience, but students can&apos;t get experience without a job. 

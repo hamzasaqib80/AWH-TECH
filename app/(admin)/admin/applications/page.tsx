@@ -10,7 +10,7 @@ import { motion } from 'framer-motion';
 
 export default function AdminApplicationsPage() {
   const [loading, setLoading] = useState(true);
-  const [apps, setApps] = useState<any[]>([]);
+  const [apps, setApps] = useState<Database['public']['Tables']['applications']['Row'][]>([]);
   const supabase = createClient();
 
   useEffect(() => {
@@ -93,8 +93,8 @@ export default function AdminApplicationsPage() {
             </thead>
             <tbody className="divide-y divide-gray-50">
               {apps.map((app, idx) => {
-                const appUser = app.applicant;
-                const internship = app.internships;
+                const appUser = (app as any).applicant;
+                const internship = (app as any).internships;
                 const statusInfo = APPLICATION_STATUS_LABELS[app.status];
                 
                 return (

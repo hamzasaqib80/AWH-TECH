@@ -2,26 +2,33 @@ import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import { Award, Briefcase, Mail, MapPin, Printer } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
-import Image from 'next/image';
+import type { Database } from '@/types/database.types';
+
+type ApplicationWithJoins = Database['public']['Tables']['applications']['Row'] & {
+  internships: Database['public']['Tables']['internships']['Row'];
+  profiles: Database['public']['Tables']['profiles']['Row'];
+};
 
 export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const supabase = await createClient();
   const { data: app } = await supabase
     .from('applications')
-    .select('*, internships(title), profiles(full_name)')
+    .select('id, internships(title), profiles(full_name)')
     .eq('id', id)
-    .single() as any;
+    .single();
 
   if (!app) return { title: 'Offer Letter — AWH TECH' };
 
+  const typedApp = app as unknown as { internships: { title: string }, profiles: { full_name: string } };
+
   return {
-    title: `Offer Letter - ${app.profiles?.full_name}`,
-    description: `Official Offer Letter for ${app.internships?.title} internship at AWH TECHNOLOGIES.`,
+    title: `Offer Letter - ${typedApp.profiles?.full_name}`,
+    description: `Official Offer Letter for ${typedApp.internships?.title} internship at AWH TECHNOLOGIES.`,
     openGraph: {
-      title: `Selected as ${app.internships?.title} Intern`,
-      description: `Thrilled to join AWH TECHNOLOGIES as a ${app.internships?.title} intern!`,
-      images: ['/logo.png'], // Add a fallback logo if needed
+      title: `Selected as ${typedApp.internships?.title} Intern`,
+      description: `Thrilled to join AWH TECHNOLOGIES as a ${typedApp.internships?.title} intern!`,
+      images: ['/logo.png'],
     },
   };
 }
@@ -34,29 +41,17 @@ export default async function OfferLetterPage(
 
   const { data: applicationRaw } = await supabase
     .from('applications')
-    .select('*, internships(*)')
+    .select('*, internships(*), profiles(*)')
     .eq('id', id)
     .single();
 
-  if (!applicationRaw) notFound();
-
-  const application = applicationRaw as any;
-
-  // Fetch profile separately
-  const { data: profile } = (await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', application.user_id)
-    .single()) as any;
-
-  application.profiles = profile;
-
-  if (!application || application.status !== 'accepted') {
+  if (!applicationRaw || (applicationRaw as any).status !== 'accepted') {
     notFound();
   }
 
-  // Use the profile fetched above
-  const internship = application.internships as any;
+  const application = applicationRaw as unknown as ApplicationWithJoins;
+  const internship = application.internships;
+  const profile = application.profiles;
   const issueDate = application.reviewed_at || application.applied_at;
 
   return (

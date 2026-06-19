@@ -10,8 +10,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
 
-  const { data: profileRaw } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-  if ((profileRaw as any)?.role !== 'admin') {
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+  if (profile?.role !== 'admin') {
     return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
   }
 
@@ -22,25 +22,23 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: 'Invalid action.' }, { status: 400 });
   }
 
-  const { data: proofRaw, error: fetchErr } = await (adminClient.from('payment_proofs') as any)
+  const { data: proof, error: fetchErr } = await adminClient.from('payment_proofs')
     .select('*')
     .eq('id', proofId)
     .single();
 
-  if (fetchErr || !proofRaw) {
+  if (fetchErr || !proof) {
     return NextResponse.json({ error: 'Payment proof not found.' }, { status: 404 });
   }
 
-  const proof = proofRaw as any;
-
   if (action === 'approve') {
     // 1. Mark proof as approved
-    await (adminClient.from('payment_proofs') as any)
+    await adminClient.from('payment_proofs')
       .update({ status: 'approved', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
       .eq('id', proofId);
 
     // 2. Set is_lifetime_member = true (Legacy support, but primarily for dashboard access)
-    await (adminClient.from('profiles') as any)
+    await adminClient.from('profiles')
       .update({ is_lifetime_member: true })
       .eq('id', proof.user_id);
 
@@ -55,8 +53,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       .single();
 
     if (applicationRaw) {
-        const app = applicationRaw as any;
-        const internship = app.internship;
+        const app = applicationRaw;
+        const internship = app.internship as any; // Cast sub-query to any for now as it's complex
         
         // Ensure we don't duplicate enrollments for the same application
         const { data: existingEnrollment } = await adminClient
@@ -69,7 +67,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             const startDate = new Date();
             const endDate = addDays(startDate, internship.duration_weeks * 7);
 
-            const { data: enrollment, error: enrollErr } = await (adminClient.from('enrollments') as any)
+            const { data: enrollment, error: enrollErr } = await adminClient.from('enrollments')
                 .insert({
                     user_id: proof.user_id,
                     application_id: app.id,
@@ -89,8 +87,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
                     .eq('internship_id', internship.id);
 
                 if (projects && projects.length > 0) {
-                    await (adminClient.from('project_submissions') as any).insert(
-                        projects.map((p: any) => ({
+                    await adminClient.from('project_submissions').insert(
+                        projects.map((p) => ({
                             enrollment_id: enrollment.id,
                             project_id: p.id,
                             user_id: proof.user_id,
@@ -101,7 +99,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
                 }
 
                 // Increment internship capacity
-                await (adminClient.from('internships') as any)
+                await adminClient.from('internships')
                     .update({ spots_filled: (internship.spots_filled || 0) + 1 })
                     .eq('id', internship.id);
             }
@@ -109,7 +107,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     // 4. Send approval notification
-    await (adminClient.from('notifications') as any).insert({
+    await adminClient.from('notifications').insert({
       user_id: proof.user_id,
       type: 'payment_approved',
       title: '✅ Enrollment Complete!',
@@ -122,7 +120,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   } else {
     // REJECT Payment Logic
-    await (adminClient.from('payment_proofs') as any)
+    await adminClient.from('payment_proofs')
       .update({
         status: 'rejected',
         rejection_reason: rejection_reason || 'Invalid payment proof.',
@@ -131,7 +129,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       })
       .eq('id', proofId);
 
-    await (adminClient.from('notifications') as any).insert({
+    await adminClient.from('notifications').insert({
       user_id: proof.user_id,
       type: 'payment_rejected',
       title: '❌ Payment Verification Failed',

@@ -157,7 +157,7 @@ export const CertificateTemplate = ({
           </View>
 
           <View style={{ alignItems: 'center' }}>
-            {qrCodeUrl && <Image src={qrCodeUrl} style={styles.qrCode} />}
+            {qrCodeUrl && <Image src={qrCodeUrl} style={styles.qrCode} alt="Verification QR Code" />}
             <Text style={styles.verifyText}>VERIFY CREDENTIAL</Text>
           </View>
 

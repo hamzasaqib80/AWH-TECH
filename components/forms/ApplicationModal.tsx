@@ -96,7 +96,7 @@ export default function ApplicationModal({ internshipId, internshipTitle, onClos
               id="motivation_letter"
               {...register('motivation_letter')}
               rows={6}
-              placeholder="Tell us why you're interested in this internship, what you hope to learn, and what makes you a good fit (300–2000 characters)..."
+              placeholder="Tell us why you&apos;re interested in this internship, what you hope to learn, and what makes you a good fit (300&ndash;2000 characters)..."
               className={`input resize-none ${errors.motivation_letter ? 'border-red-400' : ''}`}
             />
             <div className="flex justify-between mt-1">

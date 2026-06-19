@@ -9,6 +9,14 @@ import { createClient } from '@/lib/supabase/client';
 import { getInitials } from '@/lib/utils';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import Logo from './Logo';
+import Image from 'next/image';
+
+type Profile = {
+  full_name: string | null;
+  avatar_url: string | null;
+  role: string | null;
+  is_lifetime_member: boolean | null;
+};
 
 const NAV_LINKS = [
   { href: '/',            label: 'Home',        icon: Home },
@@ -20,13 +28,12 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [user, setUser] = useState<SupabaseUser | null>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const supabase = createClient();
 
-  const isHeroPage = pathname === '/';
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -48,7 +55,7 @@ export default function Navbar() {
       if (!session?.user) setProfile(null);
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -127,7 +134,13 @@ export default function Navbar() {
                     className={`flex items-center gap-3 rounded-xl border border-transparent px-2 py-1.5 transition-all hover:bg-black/5 ${textColor}`}
                   >
                     {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="Avatar" className="h-8 w-8 rounded-xl object-cover shadow-sm" />
+                      <Image 
+                        src={profile.avatar_url} 
+                        alt="Avatar" 
+                        width={32} 
+                        height={32} 
+                        className="h-8 w-8 rounded-xl object-cover shadow-sm" 
+                      />
                     ) : (
                       <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-500 text-white text-[10px] font-bold shadow-lg shadow-primary-500/20">
                         {getInitials(profile?.full_name || user.email || 'U')}
@@ -241,7 +254,13 @@ export default function Navbar() {
                 >
                   <div className="flex items-center gap-4">
                     {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="" className="h-12 w-12 rounded-2xl object-cover ring-4 ring-white shadow-lg" />
+                      <Image 
+                        src={profile.avatar_url} 
+                        alt="Avatar" 
+                        width={48} 
+                        height={48} 
+                        className="h-12 w-12 rounded-2xl object-cover ring-4 ring-white shadow-lg" 
+                      />
                     ) : (
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500 text-white text-sm font-black shadow-lg shadow-primary-500/20">
                         {getInitials(profile?.full_name || user.email || 'U')}

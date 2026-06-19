@@ -1,5 +1,5 @@
 import React from 'react';
-import { Page, Text, View, Document, StyleSheet, Font } from '@react-pdf/renderer';
+import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
   page: {
@@ -78,6 +78,7 @@ interface OfferLetterProps {
   startDate: string;
   endDate: string;
   dateIssued: string;
+  idSuffix?: string;
 }
 
 export const OfferLetterTemplate = ({ 
@@ -85,13 +86,14 @@ export const OfferLetterTemplate = ({
   internshipTitle, 
   startDate, 
   endDate,
-  dateIssued 
+  dateIssued,
+  idSuffix = 'A01'
 }: OfferLetterProps) => (
   <Document>
     <Page size="A4" style={styles.page}>
       <View style={styles.header}>
         <Text style={styles.brand}>AWH TECH</Text>
-        <Text style={{ color: '#94a3b8', fontSize: 8 }}>ID: AWH-OFFER-{Math.random().toString(36).substr(2, 6).toUpperCase()}</Text>
+        <Text style={{ color: '#94a3b8', fontSize: 8 }}>ID: AWH-OFFER-{idSuffix}</Text>
       </View>
 
       <View style={{ marginBottom: 30 }}>
@@ -129,7 +131,7 @@ export const OfferLetterTemplate = ({
         </View>
 
         <Text style={{ marginTop: 20 }}>
-          At AWH TECH, we are dedicated to "Building solutions delivering excellence." We hope this internship provides 
+          At AWH TECH, we are dedicated to &quot;Building solutions delivering excellence.&quot; We hope this internship provides 
           you with invaluable experience and the practical skills needed to excel in your professional career.
         </Text>
       </View>

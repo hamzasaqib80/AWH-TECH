@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/database.types';
 
@@ -36,7 +36,7 @@ export async function createAdminClient() {
   );
 }
 
-export async function checkProfileCompletion(supabase: any, userId: string) {
+export async function checkProfileCompletion(supabase: SupabaseClient<Database>, userId: string) {
   const { data: profile } = await supabase
     .from('profiles')
     .select('full_name, phone, cnic, city, university, degree_title, current_semester')
@@ -45,8 +45,11 @@ export async function checkProfileCompletion(supabase: any, userId: string) {
 
   if (!profile) return false;
 
-  const requiredFields = ['full_name', 'phone', 'cnic', 'city', 'university', 'degree_title', 'current_semester'];
-  const missingFields = requiredFields.filter(f => !profile[f] && profile[f] !== 0);
+  const requiredFields = ['full_name', 'phone', 'cnic', 'city', 'university', 'degree_title', 'current_semester'] as const;
+  const missingFields = requiredFields.filter(f => {
+    const val = profile[f as keyof typeof profile];
+    return !val && val !== 0;
+  });
 
   return missingFields.length === 0;
 }

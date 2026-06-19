@@ -10,7 +10,7 @@ import { motion } from 'framer-motion';
 
 export default function AdminProjectsPage() {
   const [loading, setLoading] = useState(true);
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<Database['public']['Tables']['project_submissions']['Row'][]>([]);
   const supabase = createClient();
 
   useEffect(() => {
@@ -113,20 +113,20 @@ export default function AdminProjectsPage() {
                     <td className="px-6 py-6">
                       <div className="flex items-center gap-3">
                         <div className="h-9 w-9 flex items-center justify-center rounded-xl bg-gray-100 text-gray-500 font-bold group-hover:bg-primary-100 group-hover:text-primary-600 transition-colors">
-                          {intern?.full_name?.split(' ').map((n: string) => n[0]).join('')}
+                          {(intern as any)?.full_name?.split(' ').map((n: string) => n[0]).join('')}
                         </div>
                         <div>
-                          <div className="font-bold text-gray-900 group-hover:text-primary-700 transition-colors truncate max-w-[140px]">{intern?.full_name}</div>
-                          <div className="text-[10px] text-gray-400 font-medium tracking-tight lowercase">{intern?.email}</div>
+                          <div className="font-bold text-gray-900 group-hover:text-primary-700 transition-colors truncate max-w-[140px]">{(intern as any)?.full_name}</div>
+                          <div className="text-[10px] text-gray-400 font-medium tracking-tight lowercase">{(intern as any)?.email}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-6">
-                      <div className="font-bold text-gray-800 leading-tight truncate max-w-[200px]">{project?.title}</div>
-                      <div className="text-[10px] font-black text-primary-400 uppercase mt-1 tracking-tighter">PROJECT WEEK {project?.week_number}</div>
+                      <div className="font-bold text-gray-800 leading-tight truncate max-w-[200px]">{(project as any)?.title}</div>
+                      <div className="text-[10px] font-black text-primary-400 uppercase mt-1 tracking-tighter">PROJECT WEEK {(project as any)?.week_number}</div>
                     </td>
                     <td className="px-6 py-6">
-                      <div className="font-semibold text-gray-600 text-xs truncate max-w-[150px]">{program?.title || 'Unknown Program'}</div>
+                      <div className="font-semibold text-gray-600 text-xs truncate max-w-[150px]">{(program as any)?.title || 'Unknown Program'}</div>
                       <div className="text-[10px] font-bold text-gray-300 uppercase mt-0.5">TRACKING TRACK</div>
                     </td>
                     <td className="px-6 py-6 font-bold text-gray-500 text-xs">

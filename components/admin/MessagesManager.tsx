@@ -5,8 +5,19 @@ import { MailOpen, Trash2, CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 
+interface Message {
+  id: string;
+  full_name: string;
+  email: string;
+  inquiry_type: string;
+  message: string;
+  status: 'unread' | 'read' | 'resolved';
+  created_at: string;
+  order_number?: string;
+}
+
 export default function MessagesManager() {
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchMessages = async () => {
@@ -68,7 +79,7 @@ export default function MessagesManager() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Contact Inbox</h1>
-          <p className="text-sm text-gray-500 mt-1">Review inquiries submitted via the platform's public contact form.</p>
+          <p className="text-sm text-gray-500 mt-1">Review inquiries submitted via the platform&apos;s public contact form.</p>
         </div>
       </div>
 

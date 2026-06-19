@@ -184,6 +184,33 @@ export type Database = {
         Insert: Omit<Database['public']['Tables']['testimonials']['Row'], 'id' | 'created_at'>;
         Update: Partial<Database['public']['Tables']['testimonials']['Insert']>;
       };
+      services: {
+        Row: {
+          id: string;
+          title: string;
+          description: string;
+          icon: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<Database['public']['Tables']['services']['Row'], 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Database['public']['Tables']['services']['Insert']>;
+      };
+      contact_messages: {
+        Row: {
+          id: string;
+          full_name: string;
+          email: string;
+          inquiry_type: string;
+          order_number: string | null;
+          message: string;
+          status: 'unread' | 'read' | 'resolved';
+          created_at: string;
+        };
+        Insert: Omit<Database['public']['Tables']['contact_messages']['Row'], 'id' | 'created_at'>;
+        Update: Partial<Database['public']['Tables']['contact_messages']['Insert']>;
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

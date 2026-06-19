@@ -27,42 +27,50 @@ interface Props {
 const TABS = ['Overview', 'Requirements', 'Projects', 'Reviews'] as const;
 type Tab = (typeof TABS)[number];
 
+interface CTAButtonProps {
+  isEnrolled: boolean;
+  hasApplied: boolean;
+  applicationStatus: string | null;
+  isLoggedIn: boolean;
+  setApplyModalOpen: (open: boolean) => void;
+}
+
+const CTAButton = ({ isEnrolled, hasApplied, applicationStatus, isLoggedIn, setApplyModalOpen }: CTAButtonProps) => {
+  if (isEnrolled) {
+    return (
+      <Link href="/my-internship" className="btn-primary w-full text-center">
+        Go to My Internship <ArrowRight className="h-4 w-4" />
+      </Link>
+    );
+  }
+  if (hasApplied) {
+    return (
+      <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-center">
+        <p className="text-sm font-semibold text-yellow-800">Application {applicationStatus?.replace(/_/g, ' ')}</p>
+        <Link href="/applications" className="text-xs text-yellow-600 underline mt-1 block">View Status</Link>
+      </div>
+    );
+  }
+  if (!isLoggedIn) {
+    return (
+      <Link href="/register" className="btn-primary w-full text-center">
+        Register to Apply <ArrowRight className="h-4 w-4" />
+      </Link>
+    );
+  }
+  return (
+    <button onClick={() => setApplyModalOpen(true)} className="btn-primary w-full">
+      Apply Now <ArrowRight className="h-4 w-4" />
+    </button>
+  );
+};
+
 export default function InternshipDetailClient({ internship, projects, isLoggedIn, isEnrolled, hasApplied, applicationStatus }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('Overview');
   const [applyModalOpen, setApplyModalOpen] = useState(false);
 
   const difficulty = DIFFICULTY_OPTIONS.find((d) => d.value === internship.difficulty);
   const spotsLeft = internship.spots_total - internship.spots_filled;
-
-  const CTAButton = () => {
-    if (isEnrolled) {
-      return (
-        <Link href="/my-internship" className="btn-primary w-full text-center">
-          Go to My Internship <ArrowRight className="h-4 w-4" />
-        </Link>
-      );
-    }
-    if (hasApplied) {
-      return (
-        <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-center">
-          <p className="text-sm font-semibold text-yellow-800">Application {applicationStatus?.replace(/_/g, ' ')}</p>
-          <Link href="/applications" className="text-xs text-yellow-600 underline mt-1 block">View Status</Link>
-        </div>
-      );
-    }
-    if (!isLoggedIn) {
-      return (
-        <Link href="/register" className="btn-primary w-full text-center">
-          Register to Apply <ArrowRight className="h-4 w-4" />
-        </Link>
-      );
-    }
-    return (
-      <button onClick={() => setApplyModalOpen(true)} className="btn-primary w-full">
-        Apply Now <ArrowRight className="h-4 w-4" />
-      </button>
-    );
-  };
 
   return (
     <>
@@ -144,7 +152,7 @@ export default function InternshipDetailClient({ internship, projects, isLoggedI
                     <p className="whitespace-pre-line">{internship.description}</p>
 
                     <h2 className="text-lg font-bold text-gray-900 mt-8 mb-3 flex items-center gap-2">
-                      <BookOpen className="h-5 w-5 text-primary-500" /> What You'll Learn
+                      <BookOpen className="h-5 w-5 text-primary-500" /> What You&apos;ll Learn
                     </h2>
                     <ul className="space-y-2">
                       {internship.what_you_learn.split('\n').filter(Boolean).map((item, i) => (
@@ -252,7 +260,13 @@ export default function InternshipDetailClient({ internship, projects, isLoggedI
                 </div>
 
                 <div className="hover:scale-[1.02] transition-transform active:scale-95">
-                  <CTAButton />
+                  <CTAButton 
+                    isEnrolled={isEnrolled}
+                    hasApplied={hasApplied}
+                    applicationStatus={applicationStatus}
+                    isLoggedIn={isLoggedIn}
+                    setApplyModalOpen={setApplyModalOpen}
+                  />
                 </div>
 
                 <p className="text-center text-[10px] font-bold text-gray-400 mt-5 uppercase tracking-tighter">

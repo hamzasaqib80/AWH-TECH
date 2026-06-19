@@ -35,8 +35,8 @@ export default function ContactPage() {
         alert('Thank you! Your message has been sent securely. We will get back to you soon.');
         (e.target as HTMLFormElement).reset();
       }
-    } catch (err) {
-      alert('An unexpected error occurred. Please try again.');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -57,7 +57,7 @@ export default function ContactPage() {
           </h1>
           <p className="text-blue-100/80 text-lg font-medium leading-relaxed max-w-2xl mx-auto">
             Have questions about internships, certificates, or partnerships? 
-            Our regional support team is here to assist the next generation of Pakistan.
+            Our regional support team is here to assist the next generation of Pakistan&apos;s digital future.
           </p>
         </div>
       </section>

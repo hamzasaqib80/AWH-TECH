@@ -15,15 +15,15 @@ export default async function CertificatesPage() {
   if (!isProfileComplete) redirect('/profile?onboard=true');
 
   const { data: profileRaw } = await supabase.from('profiles').select('full_name').eq('id', user.id).single();
-  const profile = profileRaw as any;
+  const profile = profileRaw as Database['public']['Tables']['profiles']['Row'] | null;
 
   const { data: enrollmentsRaw } = await supabase
-    .from('enrollments')
-    .select('*, internships(title, category, duration_weeks)')
-    .eq('user_id', user.id)
     .order('created_at', { ascending: false });
-
-  const enrollments = (enrollmentsRaw || []) as any[];
+  
+  type EnrollmentWithInternship = Database['public']['Tables']['enrollments']['Row'] & {
+    internships: { title: string; category: string; duration_weeks: number }
+  };
+  const enrollments = (enrollmentsRaw || []) as unknown as EnrollmentWithInternship[];
 
   const completed = enrollments.filter(e => e.status === 'completed');
   const active = enrollments.filter(e => e.status === 'active');
@@ -144,7 +144,7 @@ export default async function CertificatesPage() {
                       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                         <p className="text-sm font-semibold text-amber-800">🎓 Certificate Pending Admin Issuance</p>
                         <p className="text-xs text-amber-700 mt-1">
-                          Your internship is complete! Our admin team is reviewing your final submissions. Your verified certificate will be issued at <strong>no additional cost</strong> — your one-time PKR 300 enrollment fee covers everything.
+                          Your internship is complete! Our admin team is reviewing your final submissions. Your verified certificate will be issued at <strong>no additional cost</strong> &mdash; your one-time PKR 300 enrollment fee covers everything.
                         </p>
                       </div>
                     </div>

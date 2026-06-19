@@ -1,16 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, CheckCircle2, AlertCircle, Save, User as UserIcon, Book, Briefcase, Link as LinkIcon } from 'lucide-react';
+import { Loader2, Save, User as UserIcon, Book, Briefcase, Link as LinkIcon } from 'lucide-react';
 import { profileSchema, type ProfileInput } from '@/lib/validations/schemas';
 import { createClient } from '@/lib/supabase/client';
 import { PAKISTANI_CITIES } from '@/lib/constants';
 import toast from 'react-hot-toast';
 import { cn } from '@/lib/utils';
 
-export default function ProfileForm({ initialData }: { initialData: any }) {
+export default function ProfileForm({ initialData }: { initialData: Database['public']['Tables']['profiles']['Row'] }) {
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
 
@@ -18,7 +18,6 @@ export default function ProfileForm({ initialData }: { initialData: any }) {
     register,
     handleSubmit,
     watch,
-    setValue,
     formState: { errors, isDirty },
   } = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
@@ -37,17 +36,17 @@ export default function ProfileForm({ initialData }: { initialData: any }) {
     },
   });
 
-  const watchedFields = watch();
+  const watchedFields = watch(); // Watch all fields for real-time completeness progress
 
   // Simple completeness calculation
-  const calculateCompleteness = (data: any) => {
+  const calculateCompleteness = (data: Partial<ProfileInput>) => {
     const fields = [
       'full_name', 'university', 'city', 'degree_title', 
       'current_semester', 'bio', 'phone', 'cnic'
-    ];
+    ] as const;
     let score = 10; // Base score for registration
     fields.forEach(f => { if (data[f]) score += 10; });
-    if (data.skills?.length > 0) score += 5;
+    if (data.skills && data.skills.length > 0) score += 5;
     if (data.github_url || data.linkedin_url) score += 5;
     return Math.min(score, 100);
   };
@@ -58,7 +57,7 @@ export default function ProfileForm({ initialData }: { initialData: any }) {
     setLoading(true);
     const newCompleteness = calculateCompleteness(data);
     
-    const { error } = await (supabase.from('profiles') as any)
+    const { error } = await supabase.from('profiles')
       .update({
         ...data,
         current_semester: data.current_semester ? parseInt(data.current_semester) : null,
@@ -88,7 +87,7 @@ export default function ProfileForm({ initialData }: { initialData: any }) {
             <h2 className="text-lg font-bold text-gray-900">Profile Completeness</h2>
             <p className="text-sm text-gray-500">
               {completeness >= 70 
-                ? "You're ready to apply for internships!" 
+                ? "You&apos;re ready to apply for internships!" 
                 : "Complete your profile to at least 70% to apply."}
             </p>
           </div>

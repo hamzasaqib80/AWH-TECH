@@ -1,8 +1,7 @@
 'use client';
 
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
-import Link from 'next/link';
 import {
   ArrowRight, CheckCircle, Star, ChevronDown, Award,
   Users, TrendingUp, Globe, FileText, Briefcase, Shield, Sparkles,
@@ -97,11 +96,13 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
 
 import { createClient } from '@/lib/supabase/client';
 import InternshipCard from '@/components/cards/InternshipCard';
-import { AnimatePresence } from 'framer-motion';
+import type { Database } from '@/types/database.types';
+
+type Internship = Database['public']['Tables']['internships']['Row'];
 
 /* ─── Main Page ─── */
 export default function HomePage() {
-  const [featuredInternships, setFeaturedInternships] = useState<any[]>([]);
+  const [featuredInternships, setFeaturedInternships] = useState<Internship[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 

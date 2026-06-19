@@ -82,7 +82,7 @@ export default function NotificationsClient({ notifications: initial, userId }: 
   const unread = notifications.filter((n) => !n.is_read);
 
   const markAllRead = async () => {
-    const { error } = await (supabase.from('notifications') as any)
+    const { error } = await supabase.from('notifications')
       .update({ is_read: true })
       .eq('user_id', userId)
       .eq('is_read', false);
@@ -93,7 +93,7 @@ export default function NotificationsClient({ notifications: initial, userId }: 
   };
 
   const markRead = async (id: string) => {
-    await (supabase.from('notifications') as any).update({ is_read: true }).eq('id', id);
+    await supabase.from('notifications').update({ is_read: true }).eq('id', id);
     setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, is_read: true } : n));
   };
 
@@ -119,7 +119,7 @@ export default function NotificationsClient({ notifications: initial, userId }: 
         <div className="card p-12 text-center">
           <Bell className="h-10 w-10 text-gray-300 mx-auto mb-3" />
           <h2 className="text-lg font-semibold text-gray-700 mb-1">No notifications</h2>
-          <p className="text-sm text-gray-400">You're all caught up!</p>
+          <p className="text-sm text-gray-400">You&apos;re all caught up!</p>
         </div>
       ) : (
         <div className="card divide-y divide-gray-100 overflow-hidden">

@@ -37,7 +37,7 @@ export default function SettingsPage() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as 'profile' | 'security' | 'notifications' | 'danger')}
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition-all",
                   activeTab === tab.id 
@@ -138,8 +138,8 @@ export default function SettingsPage() {
                           const data = await res.json();
                           toast.error(data.error || 'Failed to delete account');
                         }
-                      } catch (err) {
-                        toast.error('An error occurred');
+                      } catch (err: unknown) {
+                        toast.error(err instanceof Error ? err.message : 'An error occurred');
                       } finally {
                         setLoading(false);
                       }

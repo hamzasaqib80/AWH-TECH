@@ -18,7 +18,7 @@ export default async function ApplicationsPage() {
   const isProfileComplete = await checkProfileCompletion(supabase, user.id);
   if (!isProfileComplete) redirect('/profile?onboard=true');
 
-  const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).single() as any;
+  const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).single();
 
   const { data: applications } = await supabase
     .from('applications')
@@ -26,7 +26,7 @@ export default async function ApplicationsPage() {
     .eq('user_id', user.id)
     .order('applied_at', { ascending: false });
 
-  const apps = (applications as any[]) || [];
+  const apps = applications || [];
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -48,8 +48,8 @@ export default async function ApplicationsPage() {
       ) : (
         <div className="space-y-4">
           {apps.map((app) => {
-            const internship = app.internships as unknown as { title: string; category: string; duration_weeks: number; difficulty: string };
-            const statusInfo = APPLICATION_STATUS_LABELS[app.status];
+            const internship = (app as any).internships;
+            const statusInfo = (APPLICATION_STATUS_LABELS as any)[app.status];
             return (
               <div key={app.id} className="card p-5">
                 <div className="flex items-start justify-between gap-4">
