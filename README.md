@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AWH TECH 🚀
 
-## Getting Started
+![AWH TECH Banner](public/banner.png)
 
-First, run the development server:
+A high-performance, enterprise-grade platform built with the modern web stack. **AWH TECH** integrates dynamic service management, automated internship workflows, and a secure administrative core to deliver a premium digital experience.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🌟 Key Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 🏢 Corporate & Service Management
+- **Dynamic Service Grid**: Real-time service discovery with categorized offerings (Web Dev, AI, Design).
+- **Admin Service Manager**: Full CRUD operations with visibility toggles and role-based access.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 🎓 Internship Ecosystem
+- **Automated Workflows**: Seamless application process for aspiring professionals.
+- **Offer Letter Generation**: Automated PDF generation for successful candidates.
+- **Certificate Verification**: Secure, public-facing verification system for completed internships.
 
-## Learn More
+### 🛡️ Enterprise Security
+- **Strict RLS (Row Level Security)**: Granular database access control via Supabase.
+- **JWT Authentication**: Secure user sessions with role-based redirection (User vs. Admin).
+- **API Validation**: Robust server-side validation using Zod schemas.
 
-To learn more about Next.js, take a look at the following resources:
+### 🎨 Premium UI/UX
+- **Modern Aesthetics**: Sleek dark mode, glassmorphism, and smooth micro-animations.
+- **Responsive Design**: Fully optimized for desktop, tablet, and mobile devices.
+- **System-Aware Theme**: Automatically adapts to user system preferences.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🛠️ Tech Stack
 
-## Deploy on Vercel
+- **Frontend**: [Next.js 16 (App Router)](https://nextjs.org/)
+- **Logic**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Database / Auth**: [Supabase](https://supabase.com/)
+- **Validation**: [Zod](https://zod.dev/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Build System**: [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 20.x or later
+- A Supabase Project
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/hamzasaqib80/AWH-TECH.git
+   cd AWH-TECH
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Set up Environment Variables:**
+   Create a `.env.local` file in the root directory:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+   ```
+
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## 📦 Deployment
+
+The platform is optimized for [Vercel](https://vercel.com/) and supports one-click deployment. Ensure all environment variables are configured in your deployment settings.
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information.
+
+---
+
+## 🤝 Contact
+
+**Muhammad Hamza Saqib**  
+[GitHub](https://github.com/hamzasaqib80) | [LinkedIn](https://linkedin.com/in/hamzasaqib80)
+
+Project Link: [https://github.com/hamzasaqib80/AWH-TECH](https://github.com/hamzasaqib80/AWH-TECH)

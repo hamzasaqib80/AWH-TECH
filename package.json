@@ -1,8 +1,7 @@
 {
-  "name": "internhub-pakistan",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
+  "name": "awh-tech",
+  "version": "1.0.0",
+  "description": "Enterprise-grade platform for service and internship management.",  "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
