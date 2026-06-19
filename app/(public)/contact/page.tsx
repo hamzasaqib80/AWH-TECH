@@ -7,14 +7,39 @@ import { useState } from 'react';
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Simulate submission
-    await new Promise(r => setTimeout(r, 1500));
-    alert('Thank you! Your message has been sent. We will get back to you soon.');
-    setIsSubmitting(false);
-    (e.target as HTMLFormElement).reset();
+    
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      full_name: formData.get('full_name'),
+      email: formData.get('email'),
+      inquiry_type: formData.get('inquiry_type'),
+      order_number: formData.get('order_number'),
+      message: formData.get('message')
+    };
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      
+      const result = await res.json();
+      
+      if (!res.ok) {
+        alert(result.error || 'Failed to send message.');
+      } else {
+        alert('Thank you! Your message has been sent securely. We will get back to you soon.');
+        (e.target as HTMLFormElement).reset();
+      }
+    } catch (err) {
+      alert('An unexpected error occurred. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -118,34 +143,34 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Full Name</label>
-                    <input required type="text" placeholder="e.g. Ali Ahmed" className="input" />
+                    <input required name="full_name" type="text" placeholder="e.g. Ali Ahmed" className="input" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Email Address</label>
-                    <input required type="email" placeholder="ali@example.com" className="input" />
+                    <input required name="email" type="email" placeholder="ali@example.com" className="input" />
                   </div>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Inquiry Type</label>
-                    <select className="input">
-                      <option>Internship Inquiry</option>
-                      <option>Certificate Verification</option>
-                      <option>Technical Support</option>
-                      <option>Partnership</option>
-                      <option>Other</option>
+                    <select name="inquiry_type" className="input" required>
+                      <option value="Internship Inquiry">Internship Inquiry</option>
+                      <option value="Certificate Verification">Certificate Verification</option>
+                      <option value="Technical Support">Technical Support</option>
+                      <option value="Partnership">Partnership</option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Order # (Optional)</label>
-                    <input type="text" placeholder="e.g. CERT-12345" className="input" />
+                    <input name="order_number" type="text" placeholder="e.g. CERT-12345" className="input" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Your Message</label>
-                  <textarea required rows={5} placeholder="How can we help you today?" className="input resize-none" />
+                  <textarea required name="message" rows={5} placeholder="How can we help you today?" className="input resize-none" />
                 </div>
 
                 <button 

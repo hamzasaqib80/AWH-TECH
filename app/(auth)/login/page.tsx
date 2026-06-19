@@ -153,6 +153,10 @@ export default function LoginPage() {
           New here?{' '}
           <Link href="/register" className="font-bold text-primary-600 hover:text-primary-700 underline decoration-primary-200 underline-offset-4 hover:decoration-primary-500 transition-all">Create an account</Link>
         </p>
+
+        <p className="text-center text-[10px] font-medium text-gray-400 mt-6 px-4">
+          By signing in, you agree to AWH TECH's <Link href="/terms" className="underline hover:text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>.
+        </p>
       </motion.div>
     </div>
   );

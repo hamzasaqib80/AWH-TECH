@@ -158,3 +158,21 @@ export type ProfileInput = {
   github_url?: string;
   linkedin_url?: string;
 };
+
+export const contactSchema = z.object({
+  full_name: z.string().min(2, 'Name must be at least 2 characters').max(100),
+  email: z.string().email('Valid email is required'),
+  inquiry_type: z.string().min(1, 'Please select an inquiry type'),
+  order_number: z.string().optional(),
+  message: z.string().min(10, 'Message must be at least 10 characters').max(2000),
+});
+
+export const serviceSchema = z.object({
+  title: z.string().min(3, 'Title is required').max(100),
+  description: z.string().min(10, 'Description is required').max(500),
+  icon: z.string().optional().default('Sparkles'),
+  is_active: z.boolean().default(true),
+});
+
+export type ContactInput = z.infer<typeof contactSchema>;
+export type ServiceInput = z.infer<typeof serviceSchema>;

@@ -1,0 +1,60 @@
+import { NextResponse } from 'next/server';
+import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { serviceSchema } from '@/lib/validations/schemas';
+
+export async function GET() {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { data: profileRaw } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+    const profile = profileRaw as { role: string } | null;
+    if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    const adminClient = await createAdminClient();
+    const { data: services, error } = await (adminClient.from('services') as any)
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return NextResponse.json(services || []);
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { data: profileRaw } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+    const profile = profileRaw as { role: string } | null;
+    if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    let body: any;
+    try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid json' }, { status: 400 }); }
+
+    const parsed = serviceSchema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+
+    const adminClient = await createAdminClient();
+    const { data: newService, error: insertError } = await (adminClient.from('services') as any)
+      .insert({
+        title: parsed.data.title,
+        description: parsed.data.description,
+        icon: parsed.data.icon,
+        is_active: parsed.data.is_active
+      })
+      .select()
+      .single();
+
+    if (insertError) throw insertError;
+    return NextResponse.json({ success: true, data: newService }, { status: 201 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
