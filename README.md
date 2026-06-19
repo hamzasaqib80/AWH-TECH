@@ -90,6 +90,6 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## 🤝 Contact
 
 **Muhammad Hamza Saqib**  
-[GitHub](https://github.com/hamzasaqib80) | [LinkedIn](https://linkedin.com/in/hamzasaqib80)
+[GitHub](https://github.com/hamzasaqib80) | [LinkedIn](https://www.linkedin.com/in/muhammad-hamza-saqib-526a85387/)
 
 Project Link: [https://github.com/hamzasaqib80/AWH-TECH](https://github.com/hamzasaqib80/AWH-TECH)
